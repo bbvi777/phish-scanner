@@ -38,3 +38,4 @@ then open http://localhost:3001/frontend.html
 - email header scanner
 - deploy online
 - designsssss
+- in german 

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PhishScan" />
+  <link rel="manifest" href="manifest.json" />
+  <title>PhishScanner</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #fdf6f9;
+      color: #2a2a2a;
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      padding-top: 1rem;
+    }
+
+    .header .emoji-row {
+      font-size: 22px;
+      margin-bottom: 0.5rem;
+      letter-spacing: 6px;
+    }
+
+    .header h1 {
+  font-family: 'Great Vibes', cursive;
+  font-size: 48px;
+      color: #d63384;
+      letter-spacing: -0.5px;
+      margin-bottom: 0.25rem;
+    }
+
+    .header .tagline {
+      font-size: 12px;
+      color: #b088a0;
+      font-weight: 300;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 24px rgba(214, 51, 132, 0.08);
+      margin-bottom: 1rem;
+    }
+
+    .card-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: #b088a0;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: #fdf6f9;
+      border: 1.5px solid #f0d6e8;
+      color: #2a2a2a;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus { border-color: #d63384; }
+    input::placeholder, textarea::placeholder { color: #c0a0b0; }
+    textarea { height: 160px; resize: vertical; }
+
+    .form { display: flex; flex-direction: column; gap: 1rem; }
+
+    button {
+      width: 100%;
+      background: linear-gradient(135deg, #d63384, #f06292);
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 15px;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: opacity 0.15s, transform 0.1s;
+      letter-spacing: 0.3px;
+    }
+
+    button:hover { opacity: 0.9; }
+    button:active { transform: scale(0.98); }
+    button:disabled { background: #e0c8d4; cursor: not-allowed; transform: none; }
+
+    #result { display: none; }
+
+    .verdict-card {
+      border-radius: 20px;
+      padding: 1.75rem;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .verdict-safe       { background: #f0faf0; border: 2px solid #a8d5a2; }
+    .verdict-suspicious { background: #fffbf0; border: 2px solid #f0c87a; }
+    .verdict-phishing   { background: #fff0f6; border: 2px solid #f0a0c0; }
+
+    .verdict-emoji { font-size: 40px; margin-bottom: 0.5rem; }
+    .verdict-message { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; margin-bottom: 0.4rem; }
+    .verdict-safe .verdict-message       { color: #2d7a2d; }
+    .verdict-suspicious .verdict-message { color: #a07000; }
+    .verdict-phishing .verdict-message   { color: #d63384; }
+
+    .risk-bar-wrap { background: #f0d6e8; border-radius: 99px; height: 6px; margin: 0.75rem auto 0.25rem; max-width: 200px; }
+    .risk-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #f06292, #d63384); transition: width 0.6s ease; }
+    .risk-label { font-size: 11px; color: #b088a0; }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 500;
+      color: #b088a0;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .issue {
+      display: flex;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f5e8f0;
+      font-size: 13px;
+      color: #444;
+      align-items: flex-start;
+    }
+
+    .issue:last-child { border-bottom: none; }
+    .issue-dot { color: #d63384; flex-shrink: 0; font-size: 16px; line-height: 1.3; }
+
+    .link-item { font-size: 12px; color: #9b59b6; padding: 3px 0; word-break: break-all; }
+    .empty { color: #66bb6a; font-size: 13px; }
+
+    .divider {
+      text-align: center;
+      color: #e0c8d4;
+      font-size: 18px;
+      letter-spacing: 8px;
+      margin: 1.5rem 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="emoji-row">𐙚🧸ྀི</div>
+    <h1>PhishScanner</h1>
+    <div class="tagline">is this email legit?</div>
+  </div>
+
+  <div class="form">
+    <div class="card">
+      <div class="card-label">✉️ sender</div>
+      <input id="sender" type="text" placeholder="who sent this?" />
+    </div>
+    <div class="card">
+      <div class="card-label">🫧 subject</div>
+      <input id="subject" type="text" placeholder="what's the subject?" />
+    </div>
+    <div class="card">
+      <div class="card-label">💬 email body</div>
+      <textarea id="body" placeholder="paste the email here..."></textarea>
+    </div>
+    <button id="scanBtn" onclick="analyze()"> ANALYZE ۶ৎ </button>
+  </div>
+
+  <div class="divider">· · ·</div>
+
+  <div id="result">
+    <div id="verdictCard" class="verdict-card">
+      <div class="verdict-emoji" id="verdictEmoji"></div>
+      <div class="verdict-message" id="verdictMsg"></div>
+      <div class="risk-bar-wrap">
+        <div class="risk-bar-fill" id="riskBar" style="width:0%"></div>
+      </div>
+      <div class="risk-label" id="riskLabel"></div>
+    </div>
+
+    <div class="card" id="issuesCard">
+      <div class="section-title">🔎 findings</div>
+      <div id="issuesList"></div>
+    </div>
+
+    <div class="card" id="linksCard" style="display:none; margin-top:1rem;">
+      <div class="section-title">🔗 links found</div>
+      <div id="linksList"></div>
+    </div>
+  </div>
+
+  <script>
+    async function analyze() {
+      const sender  = document.getElementById('sender').value;
+      const subject = document.getElementById('subject').value;
+      const body    = document.getElementById('body').value;
+
+      if (!body) return alert('paste an email body first 🌸');
+
+      const btn = document.getElementById('scanBtn');
+      btn.disabled = true;
+      btn.innerText = '🔍 analyzing...';
+
+      const response = await fetch('http://localhost:8000/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sender, subject, body })
+      });
+
+      const data = await response.json();
+
+      const emojis = { safe: '✅', suspicious: '⚠️', phishing: '🚨' };
+      document.getElementById('verdictEmoji').innerText = emojis[data.verdict];
+      document.getElementById('verdictCard').className = 'verdict-card verdict-' + data.verdict;
+      document.getElementById('verdictMsg').innerText = data.message;
+      document.getElementById('riskBar').style.width = data.risk_score + '%';
+      document.getElementById('riskLabel').innerText = `risk score: ${data.risk_score}/100`;
+
+      const issuesList = document.getElementById('issuesList');
+      if (data.issues.length === 0) {
+        issuesList.innerHTML = '<div class="empty">no issues found!</div>';
+      } else {
+        issuesList.innerHTML = data.issues.map(i =>
+          `<div class="issue"><span class="issue-dot">♦</span><span>${i}</span></div>`
+        ).join('');
+      }
+
+      if (data.links_found.length > 0) {
+        document.getElementById('linksCard').style.display = 'block';
+        document.getElementById('linksList').innerHTML = data.links_found.map(l =>
+          `<div class="link-item">🔗 ${l}</div>`
+        ).join('');
+      }
+
+      document.getElementById('result').style.display = 'block';
+      btn.disabled = false;
+      btn.innerText = '✨ analyze email';
+    }
+  </script>
+
+</body>
+</html>

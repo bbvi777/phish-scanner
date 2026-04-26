@@ -1,0 +1,16 @@
+{
+  "name": "PhishScanner",
+  "short_name": "PhishScan",
+  "description": "Scan emails for phishing and scams",
+  "start_url": "/frontend.html",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#00ff88",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
